@@ -74,12 +74,8 @@ function url_encode(str) {
 }
 
 function get_gw(ifname) {
-    // ip -j route show default | jq -r '[.[] | select(.dev == "eth1")][0].gateway'
-    if (!ifname) {
-        return 'N/A';
-    }
-    const cmd = sprintf('ip -j route show default | jq -r \'[.[] | select(.dev == %s)][0].gateway\'', ifname)
-    return exec(cmd);
+    const routes = safe_exec('ip -4 route show default dev ' + shell_quote(ifname));
+    return match(routes, /\bvia ([0-9.]+)/)?.[1];
 }
 
 function get_ip(ifname) {
@@ -141,9 +137,16 @@ const methods = {
                 log('Invalid interface name');
                 return { success: false, message: 'Invalid interface name' };
             }
-            const nexthop_str = "nexthop via %s dev %s weight 1";
-            const nexthop_strs = join(' ',map(ifaces, ifname => sprintf(nexthop_str, get_gw(ifname), ifname)));
-            const cmd = sprintf('ip route table %s replace default %s', req.args?.table ?? "main", nexthop_strs);
+            const nexthops = [];
+            for (let ifname in ifaces) {
+                const gateway = get_gw(ifname);
+                if (!gateway) {
+                    return { success: false, message: 'No IPv4 default gateway for ' + ifname };
+                }
+                push(nexthops, sprintf('nexthop via %s dev %s weight 1', gateway, shell_quote(ifname)));
+            }
+            const cmd = sprintf('ip route table %s replace default %s',
+                shell_quote(req.args?.table ?? 'main'), join(' ', nexthops));
             const result = exec(cmd);
             log(`Enable ecmp: ${result} ${cmd}`);
             return { success: result == '', message: 'Enable ecmp routing' };

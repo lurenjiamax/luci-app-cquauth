@@ -1,6 +1,7 @@
 name: Build
 on:
   workflow_dispatch:
+  create:
   push:
     branches:
       - 'release/v*'
@@ -16,6 +17,7 @@ permissions:
 
 jobs:
   build:
+    if: github.event_name != 'create' || startsWith(github.ref, 'refs/heads/release/v')
     name: OpenWrt ${{ matrix.series }}
     runs-on: ubuntu-24.04
     strategy:
@@ -54,7 +56,7 @@ jobs:
           ./scripts/feeds update base packages luci cquauth
           ./scripts/feeds install -p cquauth luci-app-cquauth
           make defconfig
-          make package/luci-app-cquauth/compile V=s
+          make -j"$(nproc)" package/luci-app-cquauth/compile V=s
           mkdir -p "$GITHUB_WORKSPACE/dist"
           ipk=(bin/packages/x86_64/cquauth/luci-app-cquauth_*_all.ipk)
           test "${#ipk[@]}" -eq 1
@@ -66,7 +68,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/heads/release/v'))
+    if: (github.event_name == 'push' || github.event_name == 'create') && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/heads/release/v'))
     needs: build
     runs-on: ubuntu-24.04
     permissions:

@@ -12,7 +12,7 @@ PKG_MAINTAINER:=lurenjiamax <lurenjiamax@gmail.com>
 
 LUCI_TITLE:=CQU Auth (Chongqing University Authentication)
 LUCI_PKGARCH:=all
-LUCI_DEPENDS:=+curl +rpcd-mod-ucode +ucode-mod-fs +luci-base +lua +libuci-lua +libubus-lua +ca-bundle
+LUCI_DEPENDS:=+curl +rpcd +ucode +rpcd-mod-ucode +ucode-mod-fs +luci-base +lua +libuci-lua +libubus-lua +ca-bundle
 
 
 define Package/$(PKG_NAME)/conffiles
@@ -20,3 +20,5 @@ define Package/$(PKG_NAME)/conffiles
 endef
 
 include $(TOPDIR)/feeds/luci/luci.mk
+
+# call BuildPackage - OpenWrt buildroot signature

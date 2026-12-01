@@ -10,12 +10,16 @@ local CHECK_INTERVAL = tonumber(ctx:get("cquauth", "basic", "check_interval")) o
 local MAX_ATTEMPTS = tonumber(ctx:get("cquauth", "basic", "max_attempts")) or 0
 local LOGIN_SERVER = "login.cqu.edu.cn"
 local ENABLE_ECMP = tonumber(ctx:get("cquauth", "basic", "enable_ecmp")) == 1 or 0
-local ECMP_TABLE = tostring(ctx:get("cquauth", "basic", "ecmp_table")) or "main"
+local ECMP_TABLE = ctx:get("cquauth", "basic", "ecmp_table") or "main"
 
 local auth_retry_state = {}
 
+local function shell_quote(value)
+    return "'" .. value:gsub("'", "'\\''") .. "'"
+end
+
 local function log(msg)
-    os.execute(string.format("logger -t cquauth_client '%s'", msg:gsub("'", "'\\''")))
+    os.execute("logger -t cquauth_client -- " .. shell_quote(msg))
 end
 
 local function log_ifname(ifname, msg)
@@ -33,7 +37,7 @@ local function check_authserver(ifname)
         log("无效网络接口: " .. (ifname or "nil"))
         return false
     end
-    local cmd = string.format("ping -c 4 -W 2 -I %s %s >/dev/null 2>&1", ifname, LOGIN_SERVER)
+    local cmd = string.format("ping -c 4 -W 2 -I %s %s >/dev/null 2>&1", shell_quote(ifname), LOGIN_SERVER)
     return os.execute(cmd) == 0
 end
 
@@ -42,7 +46,7 @@ local function check_network(ifname, timeout)
         log("无效网络接口: " .. (ifname or "nil"))
         return false
     end
-    local cmd = string.format("ping -c 4 -W %d -I %s %s >/dev/null 2>&1", timeout, ifname, PING_TARGET)
+    local cmd = string.format("ping -c 4 -W %d -I %s %s >/dev/null 2>&1", timeout, shell_quote(ifname), shell_quote(PING_TARGET))
     return os.execute(cmd) == 0
 end
 
@@ -121,7 +125,7 @@ while true do
                     log_ifname(config.interface, "网络断开: 开始认证")
                     if not check_authserver(config.interface) then
                         log_ifname(config.interface, "无法连接认证服务器, 尝试 ifup")
-                        os.execute("ifup " .. config.interface)
+                        os.execute("ifup " .. shell_quote(config.interface))
                     end
                     local success = auth_account(conn, config)
                     if success then

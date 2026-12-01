@@ -162,10 +162,9 @@ return view.extend({
         o = s.option(form.Flag, 'enabled', _('启用服务'));
         o.default = '1';
         o.rmempty = false;
-        o.description = _('修改配置后请手动重启服务');
 
         o = s.option(form.Value, 'ping_target', _('Ping目标'));
-        o.default = '223.5.5.5';
+        o.default = 'www.baidu.com';
         o.rmempty = false;
 
         o = s.option(form.Value, 'check_interval', _('检查间隔'));
