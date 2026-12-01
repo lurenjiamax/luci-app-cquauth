@@ -88,6 +88,7 @@ jobs:
           packages=(dist/*.ipk)
           test "${#packages[@]}" -eq 2
           for package in "${packages[@]}"; do
-            [[ "$package" == "dist/luci-app-cquauth_${tag#v}-"*_all-openwrt-*.ipk ]]
+            [[ "$package" == "dist/luci-app-cquauth_${tag#v}_all-openwrt-22.03.ipk" ||
+               "$package" == "dist/luci-app-cquauth_${tag#v}-"*_all-openwrt-*.ipk ]]
           done
           gh release create "$tag" "${packages[@]}" --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --generate-notes --notes "Choose the IPK for your OpenWrt series. The authentication changes were manually tested on OpenWrt 22.03.0 x86_64. Both IPKs are SDK builds and still require installation testing on hardware."
