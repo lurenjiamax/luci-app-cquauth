@@ -26,8 +26,12 @@ function exec(cmd) {
     return popen(cmd)?.read?.('all') ?? '';
 }
 
+function shell_quote(value) {
+    return "'" + replace(value, /'/g, "'\\''") + "'";
+}
+
 function log(msg) {
-    exec('logger -t cquauth_client ' + msg);
+    exec('logger -t cquauth_client -- ' + shell_quote(msg));
 }
 
 function log_ifname(ifname, msg) {
@@ -79,7 +83,7 @@ function get_gw(ifname) {
 }
 
 function get_ip(ifname) {
-    const cmd = sprintf('curl --user-agent "" --connect-timeout 5 login.cqu.edu.cn/a79.htm --interface %s 2>/dev/null', ifname);
+    const cmd = sprintf('curl --user-agent "" --connect-timeout 5 login.cqu.edu.cn/a79.htm --interface %s 2>/dev/null', shell_quote(ifname));
     const result = trim_html(safe_exec(cmd));
     return match(result, match_v46ip)?.[1] ?? 'N/A';
 }
@@ -94,7 +98,7 @@ const methods = {
         args: { action: 'string' },
         call: function(req) {
             const action = req.args?.action ?? 'restart';
-            return exec(`/etc/init.d/cquauth_client ${action}`);
+            return exec(`/etc/init.d/cquauth_client ${shell_quote(action)}`);
         }   
     },
     // Any N/A indicate not logined
@@ -103,7 +107,7 @@ const methods = {
         args: { interface: 'string' },
         call: function(req) {
             const iface = req.args?.interface ?? 'eth0';
-            const cmd = `curl --user-agent "" --connect-timeout 5 login.cqu.edu.cn --interface ${iface} 2>/dev/null`;
+            const cmd = `curl --user-agent "" --connect-timeout 5 login.cqu.edu.cn --interface ${shell_quote(iface)} 2>/dev/null`;
             
             const result = trim_html(safe_exec(cmd));
             log_ifname(iface, `Command output length: ${length(result)}`);
@@ -179,8 +183,8 @@ const methods = {
             const cmd = sprintf(
                 'curl --connect-timeout 5 --header "Accept-Language: zh-CN,zh;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6" ' +
                 '--header "Connection: keep-alive" --header "Referer: https://login.cqu.edu.cn/" ' +
-                '--user-agent "%s" "%s" --interface %s 2>/dev/null',
-                args.ua, url, iface
+                '--user-agent %s --interface %s %s 2>/dev/null',
+                shell_quote(args.ua), shell_quote(iface), shell_quote(url)
             );
             let success = false, message, ret;
             const result = trim_html(safe_exec(cmd));
@@ -189,7 +193,7 @@ const methods = {
                 log_ifname(iface, 'Check your connection to login.cqu.edu.cn');
                 ret = 21;
                 message = '无法连接到认证服务器';
-                return { success, message, ret, result };
+                return { success, message, ret };
             }
 
             if (!result || !length(result)) {
@@ -228,12 +232,12 @@ const methods = {
                 ret = 7;
             }
             else {
-                message = '其他错误: ' + substr(result, 5, 20);
+                message = '其他错误';
                 ret = 20;
             }
-            log_ifname(iface, `Login result: success=${success}, message=${message}, result=${substr(result, 0, 10)}...`);
+            log_ifname(iface, `Login result: success=${success}, message=${message}`);
             log_ifname(iface, `Result: ${message}`);
-            return { success, message, ret, result };
+            return { success, message, ret };
         }
     }
 };

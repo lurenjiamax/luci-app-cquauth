@@ -16,9 +16,6 @@ set cquauth.basic.enable_ecmp='0'
 
 add cquauth account
 set cquauth.@account[-1].enabled='0'
-set cquauth.@account[-1].user='20202020'
-set cquauth.@account[-1].pass='123456'
-set cquauth.@account[-1].interface='eth0'
 set cquauth.@account[-1].ua='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36 Edg/134.0.0.0'
 set cquauth.@account[-1].terminal_type='pc'
 

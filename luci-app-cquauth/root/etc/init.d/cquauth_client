@@ -2,11 +2,6 @@
 
 USE_PROCD=1
 START=95
-DEPENDS="rpcd"
-
-boot() {
-    service_start /usr/sbin/rpcd -f
-}
 
 setup_sysctl() {
     sysctl -p /etc/sysctl.d/20-ecmp.conf >/dev/null 2>&1
@@ -22,6 +17,6 @@ start_service() {
     procd_close_instance
 }
 
-stop_service() {
-    killall cquauth_client
+service_triggers() {
+    procd_add_reload_trigger cquauth
 }

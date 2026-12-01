@@ -1,6 +1,6 @@
 #!/usr/bin/lua
 
-local uci = require "luci.model.uci"
+local uci = require "uci"
 local ctx = uci.cursor()
 local ubus = require "ubus"
 
@@ -65,7 +65,6 @@ local function auth_account(conn, config)
         return true
     else
         log_ifname(config.interface, string.format("认证失败: %s - %s", config.user, result and result.message or "未知错误"))
-        log_ifname(config.interface, result and result.result or "N/A")
         return false
     end
 end
