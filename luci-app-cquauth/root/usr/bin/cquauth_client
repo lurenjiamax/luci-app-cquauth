@@ -5,10 +5,10 @@ local ctx = uci.cursor()
 local ubus = require "ubus"
 
 local ENABLED = tonumber(ctx:get("cquauth", "basic", "enabled")) == 1 or 0
-local PING_TARGET = ctx:get("cquauth", "basic", "ping_target") or "223.5.5.5"
+local PING_TARGET = ctx:get("cquauth", "basic", "ping_target") or "www.baidu.com"
 local CHECK_INTERVAL = tonumber(ctx:get("cquauth", "basic", "check_interval")) or 60
 local MAX_ATTEMPTS = tonumber(ctx:get("cquauth", "basic", "max_attempts")) or 0
-local LOGIN_SERVER = "10.254.7.4"
+local LOGIN_SERVER = "login.cqu.edu.cn"
 local ENABLE_ECMP = tonumber(ctx:get("cquauth", "basic", "enable_ecmp")) == 1 or 0
 local ECMP_TABLE = tostring(ctx:get("cquauth", "basic", "ecmp_table")) or "main"
 
