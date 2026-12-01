@@ -5,14 +5,14 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-cquauth
-PKG_VERSION:=1.0.2
-PKG_RELEASE:=2
+PKG_VERSION:=1.0.3
+PKG_RELEASE:=1
 
 PKG_MAINTAINER:=lurenjiamax <lurenjiamax@gmail.com>
 
 LUCI_TITLE:=CQU Auth (Chongqing University Authentication)
 LUCI_PKGARCH:=all
-LUCI_DEPENDS:=+curl
+LUCI_DEPENDS:=+curl +rpcd-mod-ucode +ucode-mod-fs +luci-lib-base +libubus-lua +ca-bundle
 
 include $(TOPDIR)/feeds/luci/luci.mk
 
@@ -23,7 +23,7 @@ chmod +x /usr/bin/cquauth_client
 chmod +x /usr/share/rpcd/ucode/cquauth
 if [ -z "$${IPKG_INSTROOT}" ]; then
         #Restore config file
-        mv /tmp/cquauth.bak /etc/config/cquauth
+        [ ! -f /tmp/cquauth.bak ] || mv /tmp/cquauth.bak /etc/config/cquauth
 fi
 exit 0
 endef
@@ -38,7 +38,7 @@ define Package/$(PKG_NAME)/preinst
 # check if we are on real system
 if [ -z "$${IPKG_INSTROOT}" ]; then
         #Backup config file
-        cp /etc/config/cquauth /tmp/cquauth.bak
+        [ ! -f /etc/config/cquauth ] || cp /etc/config/cquauth /tmp/cquauth.bak
 fi
 exit 0
 endef
