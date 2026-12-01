@@ -1,7 +1,7 @@
 ## luci-app-cquauth
 
 An unofficial DRCOM auth client for CQU (Chongqing University).
-Currently only support D campus.
+Originally intended for D campus; the updated login request has been manually tested on OpenWrt 22.03.0 using eth1. Other deployments are not yet verified.
 
 ### Feature:
 
@@ -24,3 +24,14 @@ You will have three ways to pass UA_Detect:
 - @haowang02: https://github.com/haowang02/cqu-net-auth
 - LUG@CQU
 - you
+
+### Compatibility update (1.0.3)
+
+- Use `login.cqu.edu.cn` and HTTPS port 802 for login, with `term_ua` and `jsVersion=4.2.2`.
+- Support alphanumeric account IDs and declare the RPC backend dependency.
+- Default connectivity check: `www.baidu.com`. Verify it is unreachable before authentication and reachable afterwards.
+- In LuCI, add `login.cqu.edu.cn` to Network → DHCP and DNS → Domain whitelist if DNS rebind protection blocks the campus portal. Keep global protection enabled.
+- Select the actual WAN device, enable the account, save/apply and restart `cquauth_client`.
+- Avoid logging authentication URLs containing credentials.
+
+The equivalent runtime changes were tested by logging out and observing successful automatic authentication on one router. The packaged build still needs installation testing.
